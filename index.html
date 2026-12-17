@@ -1,265 +1,35 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fff5f3">
-<title>零工小账本</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f3f1"><title>月汐｜身体与周期手账</title>
 <style>
-:root{--pink:#f5cbd2;--deep:#9b626d;--cream:#fffaf6;--ink:#51464a;--muted:#9c8e91;--green:#8cae98}
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(160deg,#fff2f1,#fffaf4 55%,#f8f1eb);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;padding:22px 15px 40px}
-main{max-width:680px;margin:auto}
-header{text-align:center;padding:18px 8px 22px}
-.flower{font-size:25px;letter-spacing:8px;color:#d99ba7}
-h1{font-size:27px;margin:10px 0 7px;color:#875c65}
-.sub{font-size:13px;color:var(--muted)}
-.card{background:rgba(255,255,255,.88);border:1px solid #f2e3e2;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 7px 22px rgba(142,99,105,.06)}
-.section-title{font-size:16px;font-weight:700;margin:0 0 15px;color:#805d65}
-.month-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.month-row input{max-width:165px}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stat{padding:14px;border-radius:16px;background:#fff2f1}
-.stat:nth-child(2){background:#f8f0e9}
-.stat:nth-child(3){background:#eef5ef}
-.stat:nth-child(4){background:#f2eff8}
-.stat small{display:block;color:#927e83;font-size:12px;margin-bottom:7px}
-.stat strong{font-size:21px;color:#805c65;overflow-wrap:anywhere}
-.stat em{font-size:12px;font-style:normal;font-weight:400}
-label{display:block;font-size:13px;color:#806e72;margin:12px 0 6px}
-input,select,textarea{width:100%;border:1px solid #eadcda;border-radius:12px;background:#fffdfb;padding:12px;font-size:15px;color:var(--ink);outline:none;min-width:0}
-input:focus,select:focus,textarea:focus{border-color:#d99ba7;box-shadow:0 0 0 3px #fbe9ec}
-textarea{resize:vertical;min-height:65px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{border:0;border-radius:13px;padding:12px 15px;font-size:14px;font-weight:600;cursor:pointer}
-.primary{background:#d99ba7;color:white;width:100%;margin-top:17px}
-.secondary{background:#f8eceb;color:#936873}
-.danger{background:#fff0ed;color:#b56f68}
-button:active{transform:scale(.98)}
-.form-actions{display:flex;gap:9px}
-.form-actions button{flex:1}
-.entry{border:1px solid #f0e5e3;border-radius:16px;padding:14px;margin:10px 0;background:#fffdfb}
-.entry-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.entry-title{font-weight:700;font-size:15px}
-.entry-date{font-size:12px;color:var(--muted);margin-top:5px}
-.amount{font-size:19px;font-weight:700;color:#986773;white-space:nowrap}
-.entry-meta{font-size:12px;color:#98888c;margin-top:9px;line-height:1.7;overflow-wrap:anywhere}
-.status{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;margin-top:8px}
-.paid{background:#edf5ee;color:#648b70}
-.pending{background:#fff1e4;color:#b17d4d}
-.entry-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
-.entry-actions button{padding:7px 11px;font-size:12px}
-.empty{text-align:center;padding:25px 10px;color:#b2a2a5;font-size:13px}
-.tools{display:flex;gap:9px;flex-wrap:wrap}
-.tools button{flex:1;min-width:110px}
-.hint{font-size:12px;color:#a39497;line-height:1.7;margin-top:12px}
-.hidden{display:none!important}
-footer{text-align:center;color:#b29da1;font-size:12px;padding:20px 0}
-@media(max-width:380px){body{padding:15px 10px}.card{padding:14px}.stat strong{font-size:18px}}
-</style>
-</head>
-<body>
-<main>
-<header>
- <div class="flower">✿ · ✿ · ✿</div>
- <h1>零工小账本</h1>
- <div class="sub">有活就记一笔，辛苦钱都好好收着。</div>
-</header>
-
-<section class="card">
- <div class="month-row">
-  <div class="section-title" style="margin:0">本月小结</div>
-  <input id="monthFilter" type="month">
- </div>
- <div class="stats">
-  <div class="stat"><small>本月总收入</small><strong id="total">¥0.00</strong></div>
-  <div class="stat"><small>已经到账</small><strong id="received">¥0.00</strong></div>
-  <div class="stat"><small>还待收款</small><strong id="pending">¥0.00</strong></div>
-  <div class="stat"><small>记了几笔</small><strong id="count">0 <em>笔</em></strong></div>
- </div>
-</section>
-
-<section class="card" id="formCard">
- <h2 class="section-title" id="formTitle">记下一笔</h2>
- <form id="entryForm">
-  <input type="hidden" id="editId">
-  <div class="row">
-   <div><label for="date">日期</label><input id="date" type="date" required></div>
-   <div><label for="amount">这一笔收入（元）</label><input id="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="自己填写金额" required></div>
-  </div>
-  <label for="work">做的什么活（选填）</label>
-  <input id="work" type="text" maxlength="60" placeholder="例如：套膜、打包、临时帮工……">
-  <div class="row">
-   <div><label for="quantity">数量（选填）</label><input id="quantity" type="number" min="0" step="any" inputmode="decimal" placeholder="例如：20"></div>
-   <div><label for="unit">数量单位（选填）</label><input id="unit" type="text" maxlength="12" placeholder="把 / 件 / 次"></div>
-  </div>
-  <label for="note">备注（选填）</label>
-  <textarea id="note" maxlength="300" placeholder="其他想记下的事情……"></textarea>
-  <label for="status">收款情况</label>
-  <select id="status"><option value="pending">待收款</option><option value="paid">已到账</option></select>
-  <div class="form-actions">
-   <button class="primary" type="submit" id="saveBtn">保存这一笔</button>
-   <button class="secondary hidden" type="button" id="cancelEdit">取消修改</button>
-  </div>
- </form>
-</section>
-
-<section class="card">
- <h2 class="section-title">收入明细</h2>
- <div id="entries"></div>
-</section>
-
-<section class="card">
- <h2 class="section-title">小账本备份</h2>
- <div class="tools">
-  <button class="secondary" id="exportJson">导出备份</button>
-  <button class="secondary" id="importBtn">导入备份</button>
-  <button class="secondary" id="exportCsv">导出表格</button>
-  <input class="hidden" id="fileInput" type="file" accept=".json,application/json">
- </div>
- <div class="hint">账本数据保存在当前浏览器里。换手机、换浏览器或清理浏览器数据前，记得先导出备份哦。</div>
-</section>
-<footer>愿每一份认真付出的劳动，都有好好收下的回报 ✿</footer>
-</main>
-
+:root{--ink:#34343b;--muted:#85818a;--rose:#b87582;--cream:#fbf8f5;--card:#fffdfb;--line:#eee6e2;--lav:#e9e5f1;--shadow:0 12px 34px #57414412}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#f7f0ee,#f8f7f5 48%,#f0eff5);color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0}.wrap{max-width:900px;margin:auto;padding:24px 17px 50px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{display:flex;gap:12px;align-items:center}.moon{width:43px;height:43px;border-radius:16px;background:#eee0df;display:grid;place-items:center;font-size:23px}.brand h1{font-size:22px;letter-spacing:2px;margin:0}.brand p{font-size:11px;color:var(--muted);margin:3px 0 0;letter-spacing:1px}.top-actions{display:flex;gap:7px}.softbtn,.btn{border-radius:12px;padding:9px 12px;font-size:12px}.softbtn{background:#fff9;color:#71666a;border:1px solid #eee5e2}.btn{background:var(--rose);color:white}.hero{background:linear-gradient(125deg,#f1e2e1,#f3eef1 70%,#e9e8f0);border-radius:24px;padding:22px;box-shadow:var(--shadow);margin-bottom:15px}.eyebrow{font-size:11px;letter-spacing:2px;color:#947780}.hero h2{font-size:22px;font-weight:620;margin:8px 0 5px}.hero p{font-size:13px;color:#756d73;margin:0;line-height:1.7}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0 0}.stat{background:#ffffffb8;border:1px solid white;border-radius:16px;padding:12px 14px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:20px;margin-top:4px}.stat em{font-size:10px;font-style:normal;color:var(--muted);margin-left:3px}.layout{display:grid;grid-template-columns:1.12fr .88fr;gap:14px}.panel{background:var(--card);border:1px solid #eee9e5;border-radius:20px;padding:17px;box-shadow:var(--shadow);min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.panel h3{font-size:15px;margin:0}.sub{font-size:11px;color:var(--muted)}.monthnav{display:flex;align-items:center;gap:12px}.monthnav button{background:#f5efed;color:#786b70;border-radius:9px;width:27px;height:27px}.monthnav strong{font-size:14px;min-width:95px;text-align:center}.week,.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.week span{font-size:10px;color:#aaa1a4;padding:7px 0}.day{height:39px;border-radius:12px;background:transparent;color:#514c51;font-size:12px}.day.muted{color:#d0c9c7}.day.period{background:#ead0d2;color:#754b54;font-weight:700}.day.pred{background:#f5e8e7;color:#ad7b83}.day.ovul{background:#e9e5f1;color:#756b91}.day.today{outline:1.5px solid #b87582;outline-offset:-2px}.day.selected{box-shadow:inset 0 0 0 2px #b87582}.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;color:#8c8588;font-size:10px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.dot.p{background:#c58b95}.dot.f{background:#b9afce}.dot.t{background:#d8b7a4}.daydetail{margin-top:12px;padding:11px 12px;background:#faf6f3;border-radius:12px;font-size:12px;color:#716b70;line-height:1.7}.sidecol{display:grid;gap:14px;align-content:start}.phase{padding:15px;background:#f8f3f1;border-radius:15px}.phase strong{font-size:14px}.phase p{font-size:11px;color:var(--muted);line-height:1.6;margin:6px 0 0}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.actions button{padding:11px 8px;border-radius:12px;background:#f4e8e7;color:#805c64;font-size:12px}.actions button.secondary{background:#f0eef4;color:#756d86}.section{margin-top:14px}.record{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);gap:8px}.record:last-child{border:0}.record strong{font-size:13px}.record small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.tag{font-size:10px;padding:4px 8px;border-radius:20px;background:#f4e8e7;color:#946b73;white-space:nowrap}.tag.estimate{background:#f2eff5;color:#81778e}.record button{background:transparent;color:#a28c91;font-size:11px;padding:5px}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.field label{display:block;font-size:11px;color:#827a7d;margin-bottom:5px}.field input{width:100%;padding:10px;border:1px solid #e9e1de;border-radius:10px;background:white;font-size:13px}.form-actions{display:flex;gap:8px;margin-top:10px}.form-actions button{flex:1}.hidden{display:none!important}.foot{text-align:center;color:#aaa1a3;font-size:10px;margin:20px 0 0;line-height:1.8}.toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);background:#39343a;color:white;padding:10px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.25s}.toast.show{opacity:1}
+@media(max-width:680px){.wrap{padding:17px 12px 35px}.top{align-items:flex-start}.top-actions{max-width:145px;flex-wrap:wrap;justify-content:flex-end}.softbtn{padding:8px 9px;font-size:11px}.hero{padding:19px}.hero h2{font-size:20px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:18px}.layout{grid-template-columns:1fr}.sidecol{grid-template-columns:1fr 1fr}.sidecol .panel:first-child{grid-column:1/-1}.panel{padding:15px}.day{height:37px}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand"><div class="moon">☾</div><div><h1>月汐</h1><p>身体与周期手账 · YOUR OWN RHYTHM</p></div></div><div class="top-actions"><button class="softbtn" id="copyLink">复制链接</button><button class="softbtn" id="savePage">保存网页</button></div></header>
+<section class="hero"><div class="eyebrow">A LITTLE NOTE TO YOURSELF</div><h2 id="heroTitle">慢一点，也是在向前。</h2><p id="heroText">记录身体的节奏，不必追求完美。预测只是参考，真实的感受永远比日历重要。</p><div class="stats"><div class="stat"><small>距离预计下次经期</small><strong id="countdown">—</strong></div><div class="stat"><small>当前周期第几天</small><strong id="cycleDay">—</strong></div><div class="stat"><small>平均周期</small><strong id="cycleLength">25<em>天</em></strong></div></div></section>
+<div class="layout"><main class="panel"><div class="panel-head"><h3>周期日历</h3><div class="monthnav"><button id="prev">‹</button><strong id="monthLabel"></strong><button id="next">›</button></div></div><div class="week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="calendar" id="calendar"></div><div class="legend"><span><i class="dot p"></i>经期记录</span><span><i class="dot f"></i>预计经期</span><span><i class="dot t"></i>排卵期估算</span></div><div class="daydetail" id="dayDetail">点选日期，查看当天记录。</div><div class="section"><div class="panel-head"><h3>经期记录</h3><span class="sub">可补记 · 可修改</span></div><div id="records"></div></div></main>
+<aside class="sidecol"><section class="panel"><div class="panel-head"><h3>此刻的周期</h3><span class="sub">仅供参考</span></div><div class="phase"><strong id="phaseTitle">正在整理你的节奏</strong><p id="phaseDesc">补充记录后，这里会显示当前阶段的估算信息。</p></div><div class="actions"><button id="addRecord">＋ 补记经期</button><button class="secondary" id="settingsBtn">周期设置</button></div></section><section class="panel"><div class="panel-head"><h3>数据与备份</h3></div><p class="sub" style="line-height:1.7">记录自动保存在当前浏览器。换手机或清理浏览器前，记得导出备份。</p><div class="actions"><button id="exportBtn">导出备份</button><button class="secondary" id="importBtn">导入备份</button></div><input id="importFile" type="file" accept="application/json" class="hidden"></section></aside></div>
+<section class="panel section hidden" id="editor"><div class="panel-head"><h3 id="editorTitle">补记经期</h3><button class="softbtn" id="closeEditor">收起</button></div><div class="formrow"><div class="field"><label>开始日期</label><input type="date" id="startDate"></div><div class="field"><label>结束日期（可留空）</label><input type="date" id="endDate"></div></div><div class="field"><label>备注</label><input id="note" placeholder="例如：经量、状态、身体感受……"></div><div class="form-actions"><button class="btn" id="saveRecord">保存记录</button><button class="softbtn" id="deleteRecord">删除这条</button></div></section>
+<section class="panel section hidden" id="settings"><div class="panel-head"><h3>周期设置</h3><button class="softbtn" id="closeSettings">收起</button></div><div class="formrow"><div class="field"><label>平均周期（天）</label><input type="number" id="cycleInput" min="15" max="60"></div><div class="field"><label>经期通常持续（天）</label><input type="number" id="durationInput" min="1" max="15"></div></div><button class="btn" id="saveSettings">保存设置</button></section>
+<p class="foot">月汐 · 你的身体不需要被预测，只需要被好好记录。<br>所有日期预测均为估算，不能替代医疗建议。</p></div><div class="toast" id="toast"></div>
 <script>
-(function(){
-const KEY="an_lingong_ledger_v2";
-const $=id=>document.getElementById(id);
-let records=[];
-let currentMonth="";
-const today=()=>{
- const d=new Date();
- return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-};
-const money=n=>"¥"+Number(n||0).toFixed(2);
-const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function load(){
- try{
-  const v=JSON.parse(localStorage.getItem(KEY)||"[]");
-  records=Array.isArray(v)?v:[];
- }catch(e){records=[];}
-}
-function save(){localStorage.setItem(KEY,JSON.stringify(records));}
-function filtered(){return records.filter(x=>(x.date||"").slice(0,7)===currentMonth).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.created||0)-(a.created||0));}
-function render(){
- const list=filtered();
- const total=list.reduce((s,x)=>s+Number(x.amount||0),0);
- const received=list.filter(x=>x.status==="paid").reduce((s,x)=>s+Number(x.amount||0),0);
- $("total").textContent=money(total);
- $("received").textContent=money(received);
- $("pending").textContent=money(total-received);
- $("count").innerHTML=list.length+' <em>笔</em>';
- if(!list.length){$("entries").innerHTML='<div class="empty">这个月还没有记账记录。<br>有活就来记一笔吧。</div>';return;}
- $("entries").innerHTML=list.map(x=>{
-  const title=x.work?escapeHtml(x.work):"一笔零工收入";
-  const qty=x.quantity!==""&&x.quantity!=null?` · ${escapeHtml(x.quantity)} ${escapeHtml(x.unit||"")}`:"";
-  const note=x.note?`<br>备注：${escapeHtml(x.note)}`:"";
-  return `<article class="entry">
-   <div class="entry-top"><div><div class="entry-title">${title}</div><div class="entry-date">${escapeHtml(x.date||"")}</div></div><div class="amount">${money(x.amount)}</div></div>
-   <div class="entry-meta">${qty?`数量：${qty.slice(3)}`:""}${note}</div>
-   <span class="status ${x.status==="paid"?"paid":"pending"}">${x.status==="paid"?"已到账":"待收款"}</span>
-   <div class="entry-actions">
-    <button class="secondary" data-action="toggle" data-id="${escapeHtml(x.id)}">${x.status==="paid"?"改为待收款":"标记已到账"}</button>
-    <button class="secondary" data-action="edit" data-id="${escapeHtml(x.id)}">修改</button>
-    <button class="danger" data-action="delete" data-id="${escapeHtml(x.id)}">删除</button>
-   </div>
-  </article>`;
- }).join("");
-}
-function resetForm(){
- $("entryForm").reset();$("date").value=today();$("editId").value="";
- $("formTitle").textContent="记下一笔";$("saveBtn").textContent="保存这一笔";
- $("cancelEdit").classList.add("hidden");
-}
-$("entryForm").addEventListener("submit",e=>{
- e.preventDefault();
- const amount=Number($("amount").value);
- if(!Number.isFinite(amount)||amount<0){alert("请填写正确的金额。");return;}
- const id=$("editId").value;
- const old=records.find(x=>x.id===id);
- const item={
-  id:id||("lg_"+Date.now()+"_"+Math.random().toString(36).slice(2,7)),
-  date:$("date").value,amount,
-  work:$("work").value.trim(),
-  quantity:$("quantity").value,
-  unit:$("unit").value.trim(),
-  note:$("note").value.trim(),
-  status:$("status").value,
-  created:old?.created||Date.now()
- };
- if(id){records=records.map(x=>x.id===id?item:x);}
- else{records.push(item);}
- save();currentMonth=item.date.slice(0,7);$("monthFilter").value=currentMonth;
- resetForm();render();
-});
-$("entries").addEventListener("click",e=>{
- const b=e.target.closest("button[data-action]");if(!b)return;
- const x=records.find(r=>r.id===b.dataset.id);if(!x)return;
- const action=b.dataset.action;
- if(action==="toggle"){
-  x.status=x.status==="paid"?"pending":"paid";save();render();
- }else if(action==="delete"){
-  if(confirm("确定删除这笔记录吗？删除后无法自动恢复哦。")){
-   records=records.filter(r=>r.id!==x.id);save();render();
-  }
- }else if(action==="edit"){
-  $("editId").value=x.id;$("date").value=x.date||today();
-  $("amount").value=x.amount;$("work").value=x.work||"";
-  $("quantity").value=x.quantity??"";$("unit").value=x.unit||"";
-  $("note").value=x.note||"";$("status").value=x.status||"pending";
-  $("formTitle").textContent="修改这一笔";$("saveBtn").textContent="保存修改";
-  $("cancelEdit").classList.remove("hidden");
-  $("formCard").scrollIntoView({behavior:"smooth",block:"start"});
- }
-});
-$("cancelEdit").addEventListener("click",resetForm);
-$("monthFilter").addEventListener("change",()=>{
- currentMonth=$("monthFilter").value||today().slice(0,7);render();
-});
-function download(name,content,type){
- const blob=new Blob([content],{type});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");a.href=url;a.download=name;
- document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-$("exportJson").addEventListener("click",()=>{
- download("零工小账本备份_"+today()+".json",JSON.stringify({version:2,records},null,2),"application/json;charset=utf-8");
-});
-$("importBtn").addEventListener("click",()=>$("fileInput").click());
-$("fileInput").addEventListener("change",async e=>{
- const file=e.target.files[0];if(!file)return;
- try{
-  const data=JSON.parse(await file.text());
-  const incoming=Array.isArray(data)?data:data.records;
-  if(!Array.isArray(incoming))throw new Error("格式不正确");
-  if(!confirm("导入会把备份记录合并到账本中，相同编号的记录会以备份为准。继续吗？"))return;
-  const map=new Map(records.map(x=>[x.id,x]));
-  incoming.forEach((x,i)=>{
-   if(!x||typeof x!=="object"||!Number.isFinite(Number(x.amount)))return;
-   const item={...x,id:String(x.id||("import_"+Date.now()+"_"+i)),amount:Number(x.amount)};
-   map.set(item.id,item);
-  });
-  records=Array.from(map.values());save();render();alert("导入完成！");
- }catch(err){alert("导入失败，请确认选择的是本账本导出的 JSON 备份文件。");}
- finally{e.target.value="";}
-});
-$("exportCsv").addEventListener("click",()=>{
- const rows=[["日期","工作内容","金额（元）","数量","单位","收款情况","备注"]];
- records.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).forEach(x=>{
-  rows.push([x.date||"",x.work||"",Number(x.amount||0),x.quantity||"",x.unit||"",x.status==="paid"?"已到账":"待收款",x.note||""]);
- });
- const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
- download("零工小账本_"+today()+".csv",csv,"text/csv;charset=utf-8");
-});
-load();
-currentMonth=today().slice(0,7);
-$("monthFilter").value=currentMonth;
-$("date").value=today();
-render();
-})();
-</script>
-</body>
-</html>
+const initialRecords=[["2026-01-07","2026-01-11",""],["2026-02-01","2026-02-05",""],["2026-02-24","2026-02-28",""],["2026-03-20","2026-03-24",""],["2026-04-11","2026-04-15",""],["2026-05-06","2026-05-10",""],["2026-05-31","2026-06-04",""],["2026-06-25","2026-06-29",""],["2026-07-21","2026-07-25",""],["2026-08-15","2026-08-19",""],["2026-09-09","2026-09-13",""],["2026-10-03","2026-10-07",""],["2026-10-28","2026-11-03",""],["2026-11-22","","结束日期待补充"]].map((r,i)=>({id:i+1,start:r[0],end:r[1],note:r[2]}));
+const KEY="yuexi_data_v1";let data=JSON.parse(localStorage.getItem(KEY)||"null")||{cycle:25,duration:5,records:initialRecords};let view=new Date();view.setDate(1);let selected=new Date().toISOString().slice(0,10),editing=null;
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0"),fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),parse=s=>new Date(s+"T12:00:00"),add=(s,n)=>{let d=parse(s);d.setDate(d.getDate()+n);return fmt(d)},days=(a,b)=>Math.round((parse(b)-parse(a))/86400000);
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}function sorted(){return [...data.records].sort((a,b)=>a.start.localeCompare(b.start))}function latest(){return sorted().at(-1)}function nextStart(){let r=latest();return r?add(r.start,data.cycle):null}
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2100)}
+function render(){let now=fmt(new Date()),last=latest(),next=nextStart(),cd=last?days(last.start,now)+1:null;$("countdown").textContent=next?(days(now,next)>=0?days(now,next)+"天":"已过"+Math.abs(days(now,next))+"天"):"—";$("cycleDay").textContent=cd!==null&&cd>0?cd+"天":"—";$("cycleLength").innerHTML=data.cycle+"<em>天</em>";$("heroTitle").textContent=next?"下一次潮汐，预计 "+next.slice(5).replace("-","月")+"日":"慢一点，也是在向前。";$("heroText").textContent=last?"最近一次记录从 "+last.start+" 开始。预测仅作参考，身体的实际情况由你来确认。":"记录身体的节奏，不必追求完美。";$("monthLabel").textContent=view.getFullYear()+"年"+(view.getMonth()+1)+"月";
+let offset=new Date(view.getFullYear(),view.getMonth(),1).getDay(),total=new Date(view.getFullYear(),view.getMonth()+1,0).getDate(),cells=Math.ceil((offset+total)/7)*7,html="";for(let i=0;i<cells;i++){let d=new Date(view.getFullYear(),view.getMonth(),i-offset+1),s=fmt(d),cls=["day"];if(d.getMonth()!==view.getMonth())cls.push("muted");if(s===now)cls.push("today");if(s===selected)cls.push("selected");let actual=false,pred=false,ov=false;for(let r of data.records){if(s>=r.start&&s<=(r.end||add(r.start,data.duration-1)))actual=true}if(next&&s>=next&&s<=add(next,data.duration-1))pred=true;if(next){let o=add(next,-14);if(s>=add(o,-2)&&s<=add(o,1))ov=true}if(actual)cls.push("period");else if(pred)cls.push("pred");else if(ov)cls.push("ovul");html+='<button class="'+cls.join(" ")+'" data-day="'+s+'">'+d.getDate()+'</button>'}$("calendar").innerHTML=html;$("calendar").querySelectorAll("button").forEach(b=>b.onclick=()=>{selected=b.dataset.day;render();showDay()});renderRecords();showDay();renderPhase(cd,last)}
+function showDay(){let r=data.records.find(x=>selected>=x.start&&selected<=(x.end||add(x.start,data.duration-1))),n=nextStart();$("dayDetail").textContent=selected+" · "+(r?"经期记录"+(r.note?"｜"+r.note:""):n&&selected>=n&&selected<=add(n,data.duration-1)?"预计经期（仅供参考）":"暂无记录")}
+function renderRecords(){$("records").innerHTML=sorted().reverse().map(r=>'<div class="record"><div><strong>'+r.start+' 至 '+(r.end||"未填写")+'</strong><small>'+(r.note||"经期记录")+'</small></div><span class="tag '+(!r.end?"estimate":"")+'">'+(r.end?"已记录":"待补结束日期")+'</span><button data-edit="'+r.id+'">编辑</button></div>').join("");$("records").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEditor(+b.dataset.edit))}
+function renderPhase(cd,last){let t="周期阶段估算",d="根据最近一次开始日期和平均周期推算。";if(!last){t="等待第一笔记录";d="添加经期开始日期后，就能估算周期阶段。"}else if(cd>=1&&cd<=data.duration){t="经期";d="这是按记录推算的经期范围。照顾好自己，按实际感受调整安排。"}else if(cd){let o=data.cycle-14;if(cd>=o-2&&cd<=o+1){t="排卵期附近（估算）";d="排卵日和易孕窗口只是算法估算，不可作为避孕依据。"}else if(cd<o-2){t="卵泡期（估算）";d="身体正处于周期前半段，个体差异很常见。"}else{t="黄体期（估算）";d="周期后半段的估算阶段，留意自己的状态变化。"}}$("phaseTitle").textContent=t;$("phaseDesc").textContent=d}
+function openEditor(id=null){editing=id;let r=id?data.records.find(x=>x.id===id):null;$("editorTitle").textContent=r?"编辑经期记录":"补记经期";$("startDate").value=r?.start||selected;$("endDate").value=r?.end||"";$("note").value=r?.note||"";$("deleteRecord").classList.toggle("hidden",!r);$("editor").classList.remove("hidden");$("settings").classList.add("hidden");$("editor").scrollIntoView({behavior:"smooth",block:"nearest"})}
+$("addRecord").onclick=()=>openEditor();$("closeEditor").onclick=()=>$("editor").classList.add("hidden");$("saveRecord").onclick=()=>{let s=$("startDate").value,e=$("endDate").value;if(!s)return toast("先选开始日期");if(e&&e<s)return toast("结束日期不能早于开始日期");let o={id:editing||Date.now(),start:s,end:e,note:$("note").value.trim()};data.records=editing?data.records.map(r=>r.id===editing?o:r):[...data.records,o];save();selected=s;$("editor").classList.add("hidden");render();toast("已保存")};$("deleteRecord").onclick=()=>{if(editing&&confirm("确定删除这条经期记录吗？")){data.records=data.records.filter(r=>r.id!==editing);save();$("editor").classList.add("hidden");render();toast("已删除")}};
+$("prev").onclick=()=>{view.setMonth(view.getMonth()-1);render()};$("next").onclick=()=>{view.setMonth(view.getMonth()+1);render()};$("settingsBtn").onclick=()=>{$("cycleInput").value=data.cycle;$("durationInput").value=data.duration;$("settings").classList.remove("hidden");$("editor").classList.add("hidden")};$("closeSettings").onclick=()=>$("settings").classList.add("hidden");$("saveSettings").onclick=()=>{let c=+$("cycleInput").value,d=+$("durationInput").value;if(c<15||c>60||d<1||d>15)return toast("请检查天数范围");data.cycle=c;data.duration=d;save();$("settings").classList.add("hidden");render();toast("设置已保存")};
+$("exportBtn").onclick=()=>{let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=u;a.download="月汐-数据备份.json";a.click();URL.revokeObjectURL(u);toast("备份已导出")};$("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.records)||!x.cycle)throw 0;data=x;save();render();toast("备份导入成功")}catch{toast("文件格式不正确，未导入")}e.target.value=""};
+$("copyLink").onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast("网页链接已复制")}catch{toast("请从浏览器地址栏复制链接")}};$("savePage").onclick=()=>{let a=document.createElement("a"),u=URL.createObjectURL(new Blob(["<!doctype html>\\n"+document.documentElement.outerHTML],{type:"text/html;charset=utf-8"}));a.href=u;a.download="月汐-身体与周期手账.html";a.click();URL.revokeObjectURL(u);toast("网页文件已保存")};render();
+</script></body></html>
